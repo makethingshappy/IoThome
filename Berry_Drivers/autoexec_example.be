@@ -15,6 +15,9 @@ load("TCA9534.be")
 #load("Relay.be")   # uncomment and comment TCA9534.be if using IoTextra Relay (4 SPST + 4 I2C latching)
 #load("Octal3.be")  # uncommment and comment TCA9534.be if using IoTextra Octal3 (I2C latching relays + GPIO inputs)
 #load("ISO1211.be")
+# IoTextra Combo2: load MCP3421.be (analog CH1-CH4) AND TCA9534.be with
+# IOEXPANDER_PINCONFIG = "0000zzzz" (relays/DO CH5-CH8). See README.md.
+#load("MCP3421.be")
 
 # Example: restore Relay latching mirror after reboot (caller-owned persist; do not save every pulse)
 # import persist

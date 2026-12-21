@@ -57,3 +57,8 @@ All drivers are under active development and may change frequently.
 - Direct-mode channels (12–60V DC) keep using the standard DI driver
 
 ---
+
+### MCP3421.be
+- Analog driver for `MCP3421` + `TMUX4052` (IoTextra Combo2 rev 3.11)
+- CH1–CH4 = AIN0–AIN3, non-blocking timer-driven scan (no `tasmota.delay`)
+- Relays and digital outputs CH5–CH8 are **not** handled here — use `TCA9534.be`

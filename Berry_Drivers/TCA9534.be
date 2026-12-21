@@ -43,7 +43,7 @@ SOFTWARE.
  - =========================================== -#
 
 var IOEXPANDER_ADDRESS   = 0x27  #- I2C address: 0x20 to 0x27 or 0x38 to 0x3F depending on A0/A1/A2 pins -#
-var IOEXPANDER_PINCONFIG = "xxxxxx00"  #- 1=input, 0=output, MSB to LSB (P7 to P0) -#
+var IOEXPANDER_PINCONFIG = "xxxxxx00"  #- 1=input, 0=output, z=Hi-Z/unused, MSB to LSB (P7 to P0) -#
 var HARDWARE_MODE        = "i2c"  #- "i2c" or "gpio" -#
 
 #- TCA9534A I2C Address reference:
@@ -68,12 +68,15 @@ var HARDWARE_MODE        = "i2c"  #- "i2c" or "gpio" -#
 -#
 
 # Pin Configuration of the board: 1 -> input channel, 0 -> output channel
+# z -> high-impedance / unused pin: configured as input (Hi-Z) but never read,
+#      reported or driven (use for pins shared with other signals)
 # The channels are in this order 0b[P7][P6][P5][P4][P3][P2][P1][P0]
 # You can find the pin configuration of the module on the schematic of the IoTExtra board
 # IoTExtra Relay2 -> 0b11110000 ATTENTION: check the schematic (P4-P7 i.e. channels 5-8 are unused)
 # IoTExtra Input -> 0b11111111
 # IoTExtra Octal/Octal4 -> 0b00001111
-# IoTExtra Combo -> 0bxxxxxx00
+# IoTExtra Combo -> 0bzzzzzz00
+# IoTextra Combo2 -> 0b0000zzzz (P0-P3 Hi-Z, P4-P7 outputs; analog inputs use MCP3421.be)
 # IoTextra Quadro -> 0b11001111
 
 import string
@@ -90,6 +93,7 @@ class TCA9534 : Driver
   var output_pin_state
   var i2cAddress
   var pinConfig
+  var unusedMask        #- bit i = 1 if P(i) is 'z' (Hi-Z / unused, not reported) -#
   var hardware_mode
 
   def init(i2cAddress, pinConfig, hardware_mode)
@@ -108,9 +112,14 @@ class TCA9534 : Driver
       return
     end
     self.pinConfig = 0
+    self.unusedMask = 0
     for i:0..7
       if pinConfig[i] == '1'
         self.pinConfig = self.pinConfig | (0x01 << (7 - i))
+      elif pinConfig[i] == 'z'
+        #- Hi-Z / unused: input direction, but excluded from reads and reports -#
+        self.pinConfig = self.pinConfig | (0x01 << (7 - i))
+        self.unusedMask = self.unusedMask | (0x01 << (7 - i))
       end
     end
 
@@ -139,6 +148,12 @@ class TCA9534 : Driver
   def set_output(channel, output_state)
     #- validate channel range -#
     if channel < 1 || channel > 8 return nil end
+
+    #- unused pin -#
+    if (self.unusedMask >> (channel - 1)) & 0x01
+      print(string.format("I/O Expander: channel %i is unused (Hi-Z), cannot set output", channel))
+      return nil
+    end
 
     #- check this pin is configured as output (0 in pinConfig) -#
     if (self.pinConfig >> (channel - 1)) & 0x01
@@ -192,7 +207,10 @@ class TCA9534 : Driver
 
       # pinConfig: 1 = input, 0 = output
       for i:0..7
-        if (self.pinConfig >> i) & 0x01
+        if (self.unusedMask >> i) & 0x01
+          # Unused / Hi-Z pin -> None
+          result.push(nil)
+        elif (self.pinConfig >> i) & 0x01
 
           #- input pin: read and invert state -#
           var state = (r >> i) & 0x01
@@ -209,7 +227,9 @@ class TCA9534 : Driver
       var switches = tasmota.get_switch()
       
       for i:0..7
-        if (self.pinConfig >> i) & 0x01
+        if (self.unusedMask >> i) & 0x01
+          result.push(nil)
+        elif (self.pinConfig >> i) & 0x01
           #- Input pin - read from Tasmota switch -#
           if switches && size(switches) > i
             result.push(switches[i] ? 1 : 0)
@@ -273,8 +293,10 @@ class TCA9534 : Driver
     for i:0..7
       var channel = i + 1
       var pin_name = string.format("P%d (CH%d)", i, channel)
-      
-      if input_states[i] != nil
+
+      if (self.unusedMask >> i) & 0x01
+        #- Unused / Hi-Z pin: not shown -#
+      elif input_states[i] != nil
         #- Input pin -#
         var state_text = input_states[i] == 1 ? "HIGH" : "LOW"
         msg += string.format("{s}%s IN{m}%s{e}", pin_name, state_text)
@@ -297,6 +319,7 @@ class TCA9534 : Driver
     var first = true
 
     for i:0..7
+      if (self.unusedMask >> i) & 0x01 continue end  #- unused / Hi-Z pin -#
       if !first msg += "," end
       first = false
       

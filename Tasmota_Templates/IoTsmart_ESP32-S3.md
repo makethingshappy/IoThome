@@ -17,7 +17,7 @@ Tasmota templates for IoTextra mezzanine modules used with the **IoTsmart ESP32-
 | Analog2          | 🔲 Planned      |
 | Analog3          | ✅ Available    |
 | Combo            | ✅ Available    |
-| Combo2           | 🔲 Planned      |
+| Combo2           | ✅ Available    |
 ## Templates
 ### IoTextra Input
 ```json
@@ -69,5 +69,16 @@ Tasmota templates for IoTextra mezzanine modules used with the **IoTsmart ESP32-
 ```
 ### IoTextra Combo
 ```json
-{"NAME":"IoTextra Combo","GPIO":[1,1,1,1,1,1,1,1,256,257,1,1,1,1,1,608,640,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"FLAG":0,"BASE":1}
+{"NAME":"IoTextra Combo","GPIO":[1,1,1,1,1,1,1,1,256,257,1,1,1,1,1,608,640,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"FLAG":0,"BASE":1}
 ```
+### IoTextra Combo2
+
+I²C outputs (`HARDWARE_MODE = "i2c"`):
+```json
+{"NAME":"IoTextra Combo2","GPIO":[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,608,640,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"FLAG":0,"BASE":1}
+```
+GPIO outputs (`HARDWARE_MODE = "gpio"`). RL1, RL2, DO1 and DO2 are active low, so the template uses inverted relays. CH5→Relay1 … CH8→Relay4:
+```json
+{"NAME":"IoTextra Combo2 GPIO","GPIO":[1,1,1,1,256,257,258,259,1,1,1,1,1,1,1,608,640,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"FLAG":0,"BASE":1}
+```
+These templates are for **IoTsmart ESP32-S3 v1.02** (AP2 = GPIO10, AP3 = GPIO11). Do not reuse GPIO17/GPIO18 for the multiplexer on this host revision.
