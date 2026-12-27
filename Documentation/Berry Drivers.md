@@ -399,7 +399,7 @@ P3 (CH4) IN     LOW
 
 Drives the hybrid IoTextra Relay board:
 
-- **RS1–RS4** — non-latching SPST relays on HOST **AP0–AP3**, mapped as Tasmota Relay1–4 (`set_power`). Active-high.
+- **RS1–RS4** — non-latching SPST relays on HOST **AP0–AP3**, mapped as Tasmota Relay_i1–4 (`set_power`). Active-low, inverted in the template.
 - **RL1–RL4** — latching relays on the on-board TCA9534/TCA9534A. Each relay is an IN1/IN2 H-bridge pair. The driver pulses one leg, then returns the port to idle `0x00`.
 - **nSLEEP** — shared DRV8837C sleep pin on HOST **AP5**, driven directly by Berry. Left **User/None** in the template so Tasmota does not fight Berry.
 
@@ -408,16 +408,16 @@ Do **not** load `TCA9534.be` against this expander. Those pins are not static GP
 ### Relay Configuration
 
 ```berry
-var IOEXPANDER_ADDRESS = 0x3F
+var IOEXPANDER_ADDRESS = 0x27
 var NSLEEP_GPIO        = 5
-var PULSE_MS           = 5
+var PULSE_MS           = 20
 ```
 
 | Variable | What it controls | Valid values |
 |---|---|---|
-| `IOEXPANDER_ADDRESS` | TCA9534/TCA9534A address | `0x20`–`0x27` or `0x38`–`0x3F`. Default `0x3F` = TCA9534A with SB1/SB2/SB3 open |
+| `IOEXPANDER_ADDRESS` | TCA9534/TCA9534A address | `0x20`–`0x27` or `0x38`–`0x3F`. Default `0x27` = TCA9534 with SB1/SB2/SB3 open; TCA9534A with the same setting is `0x3F` |
 | `NSLEEP_GPIO` | Physical ESP GPIO for HOST AP5, or `nil` to skip | Default `5` is correct **only** for IoTsmart ESP32-S3. Other platforms: see the table below |
-| `PULSE_MS` | Latching coil pulse width | Keep `<= 10` |
+| `PULSE_MS` | Latching coil pulse width, ms | Default `20`. KEMET recommends more than `10`; Berry is blocked during the pulse, so do not make it much longer |
 
 **`NSLEEP_GPIO` by platform** (the same values apply to `Octal3.be`):
 

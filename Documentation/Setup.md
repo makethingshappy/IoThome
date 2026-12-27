@@ -380,16 +380,16 @@ In the Tasmota template the pin must stay **User/None** (not Relay, not Switch),
 > ⚠️ Use this driver for **IoTextra Relay** only (4 SPST + 4 latching). Do **not** load `TCA9534.be` against this board — the expander pins are H-bridge IN1/IN2 pairs, not static relay outputs.
 
 ```berry
-var IOEXPANDER_ADDRESS = 0x3F   # TCA9534A default: SB1/SB2/SB3 open (A2=A1=A0=1)
+var IOEXPANDER_ADDRESS = 0x27   # TCA9534, SB1/SB2/SB3 open (A2=A1=A0=1); TCA9534A: 0x3F
 var NSLEEP_GPIO        = 5      # HOST AP5 GPIO: 5 = IoTsmart ESP32-S3; change for other platforms (table above)
-var PULSE_MS           = 5      # latching coil pulse width (keep <= 10)
+var PULSE_MS           = 20     # latching coil pulse width, ms (KEMET recommends more than 10)
 ```
 
 | What to check | Where to find the answer |
 |---|---|
-| I²C address | TCA9534A with all address straps high is `0x3F`. Close SB1/SB2/SB3 or stuff TCA9534 (non-A) and match the address table in [`/Documentation/Berry Drivers.md`](./Berry%20Drivers.md) |
+| I²C address | With SB1/SB2/SB3 open: `0x27` for TCA9534, `0x3F` for TCA9534A. Run `I2CScan` in the Tasmota console to see the address of your module. For other jumper settings see the address table in [`/Documentation/Berry Drivers.md`](./Berry%20Drivers.md) |
 | `NSLEEP_GPIO` | Must be the carrier GPIO for HOST **AP5** — see the platform table above — and that pin must be **User/None** in the template so Berry owns it |
-| Template | Template for your platform (see the coverage table above): AP0–AP3 = Relay1–4 (SPST), AP5 left unassigned, e.g. [`IoTsmart ESP32-S3 — IoTextra Relay`](../Tasmota_Templates/IoTsmart_ESP32-S3.md#iotextra-relay) |
+| Template | Template for your platform (see the coverage table above): AP0–AP3 = Relay_i1–4 (SPST, inverted), AP5 left unassigned, e.g. [`IoTsmart ESP32-S3 — IoTextra Relay`](../Tasmota_Templates/IoTsmart_ESP32-S3.md#iotextra-relay) |
 
 ### Octal3 (`Octal3.be`)
 
