@@ -28,7 +28,7 @@ SOFTWARE.
  -
  - IoTextra Relay is a HYBRID board (do NOT use TCA9534.be on this expander):
  -   * RS1-RS4: non-latching SPST relays on HOST AP0-AP3
- -     (Tasmota Relay1-4 via set_power; active-high transistor drive)
+ -     (Tasmota Relay_i1-4 via set_power; active-low, inverted in the template)
  -   * RL1-RL4: latching relays via TCA9534/TCA9534A over I2C
  -     (2 physical TCA pins per relay = IN1/IN2 H-bridge pair;
  -     all 8 TCA pins are outputs; CONFIG is always 0x00)
@@ -42,7 +42,7 @@ SOFTWARE.
  - idle 0x00 after each pulse.
  -
  - Template expectation (IoTsmart ESP32-S3):
- -   AP0-AP3 = Relay1-4, I2C SDA/SCL.
+ -   AP0-AP3 = Relay_i1-4 (inverted), I2C SDA/SCL.
  -   Leave AP5 (nSLEEP) unassigned in the template (User/None) so Berry
  -   owns it; do NOT assign it as a Relay.
  - ================================================================== -#
@@ -52,7 +52,7 @@ SOFTWARE.
  - Role: Independent Developer, Engineer, and Project Author
  - GitHub: @TeslaNeuro
  - MakeThingsHappy.io
- - Last Updated: 2026-09-13
+ - Last Updated: 2026-12-27
  - ========================================================= -#
 
 #- ===========================================================
@@ -73,8 +73,10 @@ var IOEXPANDER_ADDRESS = 0x27
  - Keep this pin User/None in the Tasmota template so Berry owns it. -#
 var NSLEEP_GPIO = 5
 
-#- Latching coil pulse width (ms). Keep <= 10; Berry must not block long. -#
-var PULSE_MS = 5
+#- Latching coil pulse width (ms). KEMET recommends more than 10 ms for the
+ - EC2 latching relays. Berry is blocked during the pulse, so do not make it
+ - much longer. -#
+var PULSE_MS = 20
 
 import string
 import global
@@ -96,7 +98,7 @@ class IoTextraRelay : Driver
 
   def init(i2cAddress, nsleep_gpio, pulse_ms)
     self.i2cAddress = i2cAddress
-    self.pulse_ms = pulse_ms != nil ? pulse_ms : 5
+    self.pulse_ms = pulse_ms != nil ? pulse_ms : 20
     self.nsleep_gpio = nsleep_gpio
     self.pulsing = false
 

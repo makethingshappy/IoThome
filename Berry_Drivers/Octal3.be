@@ -53,7 +53,7 @@ SOFTWARE.
  - Role: Independent Developer, Engineer, and Project Author
  - GitHub: @TeslaNeuro
  - MakeThingsHappy.io
- - Last Updated: 2026-07-19
+ - Last Updated: 2026-12-27
  - ========================================================= -#
 
 #- ===========================================================
@@ -80,8 +80,10 @@ var OCTAL3_CHANNELS = [1, 2, 3, 4]
  - Keep this pin User/None in the Tasmota template so Berry owns it. -#
 var NSLEEP_GPIO = 5
 
-#- Latching coil pulse width (ms). Keep <= 10; Berry must not block long. -#
-var PULSE_MS = 5
+#- Latching coil pulse width (ms). KEMET recommends more than 10 ms for the
+ - EC2 latching relays. Berry is blocked during the pulse, so do not make it
+ - much longer. -#
+var PULSE_MS = 20
 
 #- Logical input channel (1-based) -> Tasmota Switch number (1-based).
  - Default matches PIN_CONFIG "11110000" (CH5-8 inputs on Switch1-4).
@@ -119,7 +121,7 @@ class Octal3 : Driver
 
   def init(i2cAddress, pinConfig, octal3_channels, nsleep_gpio, pulse_ms, input_switches)
     self.i2cAddress = i2cAddress
-    self.pulse_ms = pulse_ms != nil ? pulse_ms : 5
+    self.pulse_ms = pulse_ms != nil ? pulse_ms : 20
     self.nsleep_gpio = nsleep_gpio
     self.pulsing = false
     self.input_switches = input_switches != nil ? input_switches : {}
